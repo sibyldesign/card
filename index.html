@@ -3,310 +3,782 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>專業壽險諮詢 | 電子名片預約</title>
-  
-  <!-- Tailwind CSS & Icons -->
+  <title>專業壽險理財顧問 | 電子名片與預約平台</title>
+
+  <!-- Tailwind CSS & Lucide Icons -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            sand: {
-              50: '#FDFBF7', 100: '#F7F3EB', 200: '#EFE7DA', 300: '#DECDBD',
-              400: '#CBB19D', 500: '#B08E74', 600: '#96745B', 700: '#755743',
-              800: '#5A4232', 900: '#3D2C21',
-            }
-          },
-          boxShadow: {
-            'soft': '0 8px 30px rgba(74, 62, 61, 0.06)',
-            'card': '0 4px 20px rgba(176, 142, 116, 0.12)'
-          }
-        }
-      }
-    }
-  </script>
   <style>
-    body { background-color: #F7F3EB; color: #4A3E3D; }
+    :root {
+      --bg-page: #F6F3EC;
+      --bg-card: rgba(253, 251, 247, 0.95);
+      --bg-soft: #ECE5DC;
+      --border-subtle: rgba(222, 205, 189, 0.7);
+      --accent-main: #B08E74;
+      --accent-dark: #755743;
+      --accent-hover: #5A4232;
+      --accent-glow: rgba(176, 142, 116, 0.28);
+      --text-main: #3D2C21;
+      --text-muted: #8C7A6B;
+      --shadow-ambient: 0 16px 36px -8px rgba(117, 87, 67, 0.08), 0 6px 16px -4px rgba(74, 62, 61, 0.04);
+      --shadow-elevated: 0 20px 40px -10px rgba(117, 87, 67, 0.16);
+    }
+    body[data-theme="pink"] {
+      --bg-page: #F6EFEA; --bg-card: rgba(250, 246, 243, 0.95); --bg-soft: #EFE0D9; --border-subtle: rgba(232, 213, 206, 0.7);
+      --accent-main: #C99E98; --accent-dark: #8F5E59; --accent-hover: #6D413D;
+      --accent-glow: rgba(201, 158, 152, 0.28); --text-main: #42302F; --text-muted: #8E7471;
+    }
+    body[data-theme="green"] {
+      --bg-page: #EFF4EF; --bg-card: rgba(247, 250, 247, 0.95); --bg-soft: #DCE7DC; --border-subtle: rgba(200, 215, 200, 0.7);
+      --accent-main: #7E9F80; --accent-dark: #4B6B4E; --accent-hover: #365038;
+      --accent-glow: rgba(126, 159, 128, 0.28); --text-main: #273628; --text-muted: #6B7F6D;
+    }
+    body[data-theme="blue"] {
+      --bg-page: #EDF3F7; --bg-card: rgba(246, 249, 251, 0.95); --bg-soft: #DCE5ED; --border-subtle: rgba(202, 214, 223, 0.7);
+      --accent-main: #7D9BB3; --accent-dark: #4C6A82; --accent-hover: #354D60;
+      --accent-glow: rgba(125, 155, 179, 0.28); --text-main: #25333F; --text-muted: #677A8A;
+    }
+    body[data-theme="orange"] {
+      --bg-page: #FAF3EC; --bg-card: rgba(254, 250, 247, 0.95); --bg-soft: #F1DEC7; --border-subtle: rgba(236, 214, 197, 0.7);
+      --accent-main: #D48C68; --accent-dark: #985736; --accent-hover: #753F24;
+      --accent-glow: rgba(212, 140, 104, 0.28); --text-main: #442B1F; --text-muted: #8F6E5E;
+    }
+    body[data-theme="yellow"] {
+      --bg-page: #F8F5E9; --bg-card: rgba(252, 250, 242, 0.95); --bg-soft: #ECE5CE; --border-subtle: rgba(229, 220, 191, 0.7);
+      --accent-main: #C4AD66; --accent-dark: #877132; --accent-hover: #665420;
+      --accent-glow: rgba(196, 173, 102, 0.28); --text-main: #3C341E; --text-muted: #807659;
+    }
+    body[data-theme="white-gray"] {
+      --bg-page: #F3F5F7; --bg-card: rgba(255, 255, 255, 0.98); --bg-soft: #E5E9EC; --border-subtle: rgba(225, 228, 231, 0.8);
+      --accent-main: #8E959E; --accent-dark: #585E67; --accent-hover: #3D4249;
+      --accent-glow: rgba(142, 149, 158, 0.25); --text-main: #25282D; --text-muted: #747A83;
+    }
+    body[data-theme="black-white"] {
+      --bg-page: #EEEEEE; --bg-card: rgba(255, 255, 255, 0.99); --bg-soft: #DDDDDD; --border-subtle: rgba(204, 204, 204, 0.9);
+      --accent-main: #333333; --accent-dark: #111111; --accent-hover: #000000;
+      --accent-glow: rgba(0, 0, 0, 0.2); --text-main: #111111; --text-muted: #666666;
+    }
+    body[data-theme="morandi-gray"] {
+      --bg-page: #EAEAEA; --bg-card: rgba(246, 246, 246, 0.95); --bg-soft: #D9D9D9; --border-subtle: rgba(210, 210, 210, 0.8);
+      --accent-main: #88898C; --accent-dark: #55575A; --accent-hover: #3E4042;
+      --accent-glow: rgba(136, 137, 140, 0.25); --text-main: #2B2C2D; --text-muted: #6E7073;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-image: 
+        radial-gradient(circle at 10% 20%, rgba(255, 255, 255, 0.7) 0%, transparent 40%),
+        radial-gradient(circle at 90% 80%, var(--accent-glow) 0%, transparent 45%);
+      background-attachment: fixed;
+    }
+
+    .glass-card {
+      background-color: var(--bg-card);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-ambient);
+    }
+
+    .interactive-btn {
+      transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .interactive-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-elevated);
+    }
+    .interactive-btn:active {
+      transform: translateY(1px) scale(0.98);
+    }
+
+    /* 實體檔案夾標籤 */
+    .folder-tab {
+      border-top-left-radius: 16px;
+      border-top-right-radius: 16px;
+      border: 1px solid var(--border-subtle);
+      border-bottom: none;
+      transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: pointer;
+      user-select: none;
+    }
+    .folder-tab.active {
+      background: var(--bg-card);
+      color: var(--accent-dark);
+      font-weight: 700;
+      transform: translateY(0);
+      box-shadow: 0 -4px 12px -3px rgba(61, 52, 46, 0.06);
+      z-index: 20;
+    }
+    .folder-tab.inactive {
+      background: var(--bg-soft);
+      color: var(--text-muted);
+      transform: translateY(3px);
+      opacity: 0.85;
+    }
+    .folder-tab.inactive:hover {
+      transform: translateY(1px);
+      opacity: 1;
+    }
+
+    .reveal-on-scroll {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .reveal-on-scroll.is-revealed {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* SweetAlert2 莫蘭迪大地色美學覆蓋 */
+    div:where(.swal2-container) .swal2-popup {
+      background: #FDFBF7 !important;
+      border: 1px solid #DECDBD !important;
+      border-radius: 1.75rem !important;
+      box-shadow: 0 20px 40px -10px rgba(117, 87, 67, 0.2) !important;
+      color: #3D2C21 !important;
+      font-family: inherit !important;
+    }
+    div:where(.swal2-container) .swal2-title {
+      color: #3D2C21 !important;
+      font-size: 1.05rem !important;
+      font-weight: 700 !important;
+    }
+    div:where(.swal2-container) .swal2-html-container {
+      color: #755743 !important;
+      font-size: 0.825rem !important;
+    }
+    div:where(.swal2-container) button.swal2-confirm {
+      background: #755743 !important;
+      color: #FFFFFF !important;
+      border-radius: 1rem !important;
+      padding: 0.65rem 1.5rem !important;
+      font-size: 0.825rem !important;
+      font-weight: 600 !important;
+      box-shadow: 0 4px 12px rgba(117, 87, 67, 0.25) !important;
+    }
+    div:where(.swal2-container) button.swal2-confirm:hover {
+      background: #5A4232 !important;
+    }
+    div:where(.swal2-container) button.swal2-cancel {
+      background: #ECE5DC !important;
+      color: #755743 !important;
+      border-radius: 1rem !important;
+      padding: 0.65rem 1.25rem !important;
+      font-size: 0.825rem !important;
+      font-weight: 500 !important;
+    }
+    div:where(.swal2-container) .swal2-input,
+    div:where(.swal2-container) .swal2-textarea {
+      background: #FFFFFF !important;
+      border: 1px solid #DECDBD !important;
+      border-radius: 0.85rem !important;
+      color: #3D2C21 !important;
+      font-size: 0.825rem !important;
+    }
+
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
-<body class="min-h-screen flex justify-center pb-24 antialiased selection:bg-sand-300">
+<body class="min-h-screen flex justify-center selection:bg-neutral-300">
 
-  <div class="w-full max-w-md bg-sand-50 min-h-screen shadow-2xl relative flex flex-col justify-between">
+  <div class="w-full max-w-md glass-card min-h-screen shadow-2xl relative flex flex-col justify-between border-x border-[var(--border-subtle)]">
     
-    <!-- 頂部標籤 -->
-    <header class="p-4 flex items-center justify-between border-b border-sand-200/60 bg-sand-50/90 backdrop-blur sticky top-0 z-30">
+    <!-- 頂部列：右側膠囊「顧問管理」 -->
+    <header class="p-4 flex items-center justify-between border-b border-[var(--border-subtle)] backdrop-blur sticky top-0 z-30 bg-opacity-90 bg-[var(--bg-card)]">
       <div class="flex items-center space-x-2">
-        <span class="w-2.5 h-2.5 rounded-full bg-sand-500 animate-pulse"></span>
-        <span class="text-xs tracking-wider uppercase font-semibold text-sand-700">一對一諮詢預約</span>
+        <span class="w-2 h-2 rounded-full bg-[var(--accent-main)] animate-pulse"></span>
+        <span class="text-xs font-semibold tracking-wider text-[var(--accent-dark)] uppercase">一對一諮詢預約</span>
       </div>
-      <span class="text-[11px] text-sand-400 font-medium">即時預約系統</span>
+      <button onclick="handleAdminEntrance()" class="flex items-center space-x-1.5 px-3 py-1 rounded-full border border-[var(--border-subtle)] text-[11px] font-medium text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-white/80 transition shadow-xs">
+        <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+        <span>顧問管理</span>
+      </button>
     </header>
 
-    <main class="p-4 space-y-6 flex-1">
+    <main class="p-4 space-y-5 flex-1">
       
       <!-- 1. 個人名片 Profile Header -->
-      <div class="bg-white rounded-3xl p-5 shadow-soft border border-sand-200/80 text-center relative overflow-hidden">
-        <div class="absolute -right-8 -top-8 w-28 h-28 bg-sand-100 rounded-full blur-2xl"></div>
+      <div class="glass-card rounded-[2rem] p-6 text-center relative overflow-hidden reveal-on-scroll">
+        <div class="absolute -top-14 left-1/2 -translate-x-1/2 w-48 h-28 bg-[var(--accent-glow)] rounded-full blur-3xl pointer-events-none"></div>
+        
         <div class="relative z-10 flex flex-col items-center">
-          <div class="w-24 h-24 rounded-full p-1 border-2 border-sand-400 mb-3 relative shadow-inner">
-            <img id="profileAvatar" src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=400&auto=format&fit=crop&q=80" 
-                 class="w-full h-full object-cover rounded-full shadow" alt="顧問頭像" />
-            <span class="absolute bottom-0 right-1 bg-green-600 w-4 h-4 rounded-full border-2 border-white" title="在線開放預約"></span>
+          <div class="relative mb-3.5 group">
+            <div class="absolute -inset-1 rounded-[1.75rem] bg-gradient-to-b from-white/90 via-[var(--border-subtle)] to-[var(--accent-main)] opacity-70 blur-sm group-hover:opacity-100 transition duration-300"></div>
+            <div class="relative w-24 h-24 rounded-[1.6rem] p-1 bg-white/80 backdrop-blur shadow-md border border-white/60 overflow-hidden">
+              <img id="profileAvatar" src="https://images.unsplash.com/photo-1544717305-2782549b5136?w=600&auto=format&fit=crop&q=80" 
+                   class="w-full h-full object-cover rounded-[1.3rem] transform transition-transform duration-500 group-hover:scale-105" alt="顧問品牌照" />
+            </div>
+            <div class="absolute -bottom-1 -right-1 flex items-center gap-1 bg-white/95 px-2 py-0.5 rounded-full border border-emerald-200 shadow-xs">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+              <span class="text-[9px] font-semibold text-emerald-800">在線</span>
+            </div>
           </div>
-          <h1 id="profileName" class="text-xl font-bold text-sand-900 tracking-wide">載入中...</h1>
-          <p id="profileTitle" class="text-xs text-sand-600 mt-0.5 font-medium">壽險規劃師 / 財務顧問</p>
-          <p id="profileCompany" class="text-[11px] text-sand-400 mt-0.5">專業保險經紀人</p>
+
+          <div class="flex items-center gap-1.5 justify-center">
+            <h1 id="profileName" class="text-xl font-bold tracking-tight text-[var(--text-main)]">陳若晴 Claire</h1>
+            <span class="p-1 rounded-full bg-amber-50 border border-amber-200 text-amber-700 shadow-xs" title="專業認證">
+              <i data-lucide="badge-check" class="w-3.5 h-3.5"></i>
+            </span>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-center gap-1.5 mt-1.5">
+            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/80 border border-[var(--border-subtle)] text-[11px] font-medium text-[var(--accent-dark)] shadow-2xs">
+              <i data-lucide="award" class="w-3.5 h-3.5 text-[var(--accent-main)]"></i>
+              <span id="profileTitle">國際認證理財規劃顧問 (RFC)</span>
+            </span>
+            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-black/5 text-[11px] text-[var(--text-muted)]">
+              <i data-lucide="building-2" class="w-3.5 h-3.5 opacity-60"></i>
+              <span id="profileCompany">磐石保險經紀人</span>
+            </span>
+          </div>
+
+          <div class="w-full mt-3 p-3 rounded-2xl bg-gradient-to-b from-white/40 to-white/80 border border-white/70 shadow-inner text-center">
+            <p id="profileTagline" class="text-xs text-[var(--text-muted)] leading-relaxed italic flex items-center justify-center gap-1.5">
+              <i data-lucide="quote" class="w-3.5 h-3.5 text-[var(--accent-main)] shrink-0 opacity-70"></i>
+              <span>專注客觀條款診斷，以溫度與專業守護全家人的安穩託付</span>
+            </p>
+          </div>
           
-          <div class="grid grid-cols-3 gap-2 w-full mt-4">
-            <a id="btnLine" href="#" target="_blank" class="flex flex-col items-center py-2 px-1 bg-sand-100/70 hover:bg-sand-200/70 rounded-2xl transition border border-sand-200">
-              <i data-lucide="message-circle" class="w-4 h-4 text-emerald-600 mb-1"></i>
-              <span class="text-[11px] font-medium">LINE 私訊</span>
-            </a>
-            <a id="btnPhone" href="tel:" class="flex flex-col items-center py-2 px-1 bg-sand-100/70 hover:bg-sand-200/70 rounded-2xl transition border border-sand-200">
-              <i data-lucide="phone" class="w-4 h-4 text-sand-700 mb-1"></i>
-              <span class="text-[11px] font-medium">直接通話</span>
-            </a>
-            <button onclick="downloadVCard()" class="flex flex-col items-center py-2 px-1 bg-sand-100/70 hover:bg-sand-200/70 rounded-2xl transition border border-sand-200">
-              <i data-lucide="user-plus" class="w-4 h-4 text-sand-700 mb-1"></i>
-              <span class="text-[11px] font-medium">存通訊錄</span>
-            </button>
-          </div>
+          <div id="linksGrid" class="flex flex-wrap gap-2 w-full mt-4 justify-center"></div>
         </div>
       </div>
 
-      <!-- 2. 4:5 輪播方案專區 -->
-      <section class="space-y-2">
-        <div class="flex items-center justify-between px-1">
-          <h2 class="text-sm font-bold text-sand-800 flex items-center gap-1.5">
-            <i data-lucide="sparkles" class="w-4 h-4 text-sand-500"></i> 最新精選方案 & 資訊
-          </h2>
-          <span id="carouselCounter" class="text-xs text-sand-400 font-mono">1 / 1</span>
+      <!-- 2. 動態跨區預約排班 (置頂於姓名下方) -->
+      <section id="bookingSection" class="glass-card rounded-[2rem] p-5 space-y-4 reveal-on-scroll relative">
+        <div class="flex items-center justify-between pb-1 border-b border-white/60">
+          <div class="space-y-0.5">
+            <h2 class="text-xs font-bold text-[var(--text-main)] flex items-center gap-1.5">
+              <i data-lucide="calendar-clock" class="w-4 h-4 text-[var(--accent-main)]"></i> 
+              <span>選擇顧問空檔與時段</span>
+            </h2>
+            <p class="text-[10px] text-[var(--text-muted)]">左右滑動切換日期查看所在城市</p>
+          </div>
+          <span id="currentLocationBadge" class="text-[11px] font-medium px-3 py-1 rounded-full bg-white/90 text-[var(--accent-dark)] border border-[var(--border-subtle)] shadow-xs flex items-center gap-1.5">
+            <i data-lucide="map-pin" class="w-3.5 h-3.5 text-rose-500"></i>
+            <span>台北</span>
+          </span>
         </div>
 
-        <div class="relative w-full aspect-[4/5] rounded-3xl overflow-hidden shadow-card border border-sand-200 bg-sand-100">
+        <div class="relative -mx-2 px-2">
+          <div id="datesList" class="flex gap-2.5 overflow-x-auto no-scrollbar py-2 px-1 scroll-smooth"></div>
+          <div class="absolute right-0 top-0 bottom-0 w-8 bg-gradient-to-l from-[var(--bg-card)] to-transparent pointer-events-none"></div>
+        </div>
+
+        <div class="pt-1">
+          <div class="flex items-center justify-between mb-2">
+            <p class="text-xs font-semibold text-[var(--text-main)] flex items-center gap-1">
+              <i data-lucide="clock-3" class="w-3.5 h-3.5 text-[var(--accent-main)]"></i>
+              <span>當日可預約時段：</span>
+            </p>
+            <span class="text-[10px] text-[var(--text-muted)]">每場約 60 分鐘</span>
+          </div>
+          <div id="slotsGrid" class="grid grid-cols-2 gap-2.5"></div>
+        </div>
+
+        <div>
+          <label class="text-[11px] text-[var(--text-muted)] font-medium block mb-1">諮詢主題</label>
+          <div class="relative">
+            <select id="bookService" class="w-full bg-white/80 border border-[var(--border-subtle)] rounded-xl px-3 py-2.5 text-xs text-[var(--text-main)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-main)] shadow-inner appearance-none transition">
+            </select>
+            <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-[var(--text-muted)] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          </div>
+        </div>
+
+        <!-- 預約分流：老客戶 vs 新朋友 -->
+        <div class="pt-2 border-t border-[var(--border-subtle)] space-y-3">
+          <div class="flex p-1 bg-black/5 rounded-2xl border border-[var(--border-subtle)]">
+            <button type="button" onclick="setBookingMode('returning')" id="tabModeReturning" class="flex-1 py-2 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 bg-white text-[var(--accent-dark)] shadow-sm">
+              <i data-lucide="user-check" class="w-3.5 h-3.5 text-emerald-600"></i>
+              <span>熟客 / 老朋友 (免填資料)</span>
+            </button>
+            <button type="button" onclick="setBookingMode('new')" id="tabModeNew" class="flex-1 py-2 rounded-xl text-xs font-medium transition flex items-center justify-center gap-1.5 text-[var(--text-muted)]">
+              <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
+              <span>新朋友初談 (留下聯絡)</span>
+            </button>
+          </div>
+
+          <div id="sectionReturning" class="space-y-2.5">
+            <div class="p-3 rounded-2xl bg-emerald-50/80 border border-emerald-200/70 text-[11px] text-emerald-900 leading-relaxed">
+              <p class="font-bold flex items-center gap-1 text-emerald-800">
+                <i data-lucide="check-circle" class="w-3.5 h-3.5"></i> 老朋友預約步驟說明：
+              </p>
+              <p class="mt-1 opacity-90">點擊下方按鈕將<strong>直接開啟個人 LINE 聊天室</strong>，自動將「預約日期、時間與主題」填入打字框，按下傳送即完成！</p>
+            </div>
+            <button type="button" onclick="handleDirectLineBooking()" class="interactive-btn w-full bg-emerald-700 hover:bg-emerald-800 text-white py-3.5 rounded-2xl text-xs font-semibold shadow-lg shadow-emerald-700/20 flex items-center justify-center space-x-2">
+              <i data-lucide="message-circle" class="w-4 h-4"></i>
+              <span>開啟個人 LINE 直接送出預約</span>
+            </button>
+          </div>
+
+          <form id="sectionNewForm" onsubmit="handleNewCustomerBooking(event)" class="space-y-3 hidden">
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="text-[11px] text-[var(--text-muted)] font-medium block mb-1">您的稱呼 *</label>
+                <input type="text" id="custName" placeholder="王小明" class="w-full bg-white/80 border border-[var(--border-subtle)] rounded-xl px-3 py-2 text-xs text-[var(--text-main)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-main)] shadow-inner" />
+              </div>
+              <div>
+                <label class="text-[11px] text-[var(--text-muted)] font-medium block mb-1">聯絡電話 *</label>
+                <input type="tel" id="custPhone" placeholder="0912-345-678" class="w-full bg-white/80 border border-[var(--border-subtle)] rounded-xl px-3 py-2 text-xs text-[var(--text-main)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-main)] shadow-inner" />
+              </div>
+            </div>
+
+            <div>
+              <label class="text-[11px] text-[var(--text-muted)] font-medium block mb-1">電子信箱 (接收行事曆與預約信)</label>
+              <input type="email" id="custEmail" placeholder="your@email.com" class="w-full bg-white/80 border border-[var(--border-subtle)] rounded-xl px-3 py-2 text-xs text-[var(--text-main)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-main)] shadow-inner" />
+            </div>
+
+            <div>
+              <label class="text-[11px] text-[var(--text-muted)] font-medium block mb-1">地點偏好 / 特殊需求</label>
+              <input type="text" id="custNote" placeholder="例如：約在台北車站星巴克 / 或線上視訊" class="w-full bg-white/80 border border-[var(--border-subtle)] rounded-xl px-3 py-2 text-xs text-[var(--text-main)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-main)] shadow-inner" />
+            </div>
+
+            <button type="submit" id="btnSubmitNewBooking" class="interactive-btn w-full bg-gradient-to-r from-[var(--accent-dark)] to-[var(--accent-main)] text-white py-3.5 rounded-2xl text-xs font-semibold shadow-lg shadow-[var(--accent-glow)] flex items-center justify-center space-x-2">
+              <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+              <span>送出預約並同步 LINE 通知</span>
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <!-- 3. 方案輪播牆 -->
+      <section class="space-y-2 reveal-on-scroll">
+        <div class="flex items-center justify-between px-1">
+          <h2 class="text-xs font-bold text-[var(--text-main)] flex items-center gap-1.5">
+            <i data-lucide="layers" class="w-4 h-4 text-[var(--accent-main)]"></i> 最新精選方案與資訊
+          </h2>
+          <span id="carouselCounter" class="text-[11px] text-[var(--text-muted)] font-mono">1 / 1</span>
+        </div>
+
+        <div id="carouselWrapper" class="relative w-full aspect-[4/5] rounded-3xl overflow-hidden border border-[var(--border-subtle)] bg-[var(--bg-page)] shadow-sm">
           <div id="carouselContainer" class="w-full h-full relative"></div>
           
-          <button onclick="prevSlide()" class="absolute left-3 top-1/2 -translate-y-1/2 bg-black/30 hover:bg-black/50 text-white p-2 rounded-full backdrop-blur-sm transition">
-            <i data-lucide="chevron-left" class="w-5 h-5"></i>
+          <button onclick="prevSlide()" class="absolute left-2.5 top-1/2 -translate-y-1/2 bg-black/40 hover:bg-black/60 text-white p-2 rounded-full backdrop-blur-sm transition">
+            <i data-lucide="chevron-left" class="w-4 h-4"></i>
           </button>
-          <button onclick="nextSlide()" class="absolute right-3 top-1/2 -translate-y-1/2 bg-black/30 hover:bg-black/50 text-white p-2 rounded-full backdrop-blur-sm transition">
-            <i data-lucide="chevron-right" class="w-5 h-5"></i>
+          <button onclick="nextSlide()" class="absolute right-2.5 top-1/2 -translate-y-1/2 bg-black/40 hover:bg-black/60 text-white p-2 rounded-full backdrop-blur-sm transition">
+            <i data-lucide="chevron-right" class="w-4 h-4"></i>
           </button>
 
           <div id="carouselDots" class="absolute bottom-3 left-1/2 -translate-x-1/2 flex space-x-1.5 z-10"></div>
         </div>
       </section>
 
-      <!-- 3. 動態跨區預約排班 -->
-      <section class="bg-white rounded-3xl p-5 shadow-soft border border-sand-200/80 space-y-4">
-        <div class="flex items-center justify-between">
-          <h2 class="text-sm font-bold text-sand-800 flex items-center gap-1.5">
-            <i data-lucide="calendar" class="w-4 h-4 text-sand-500"></i> 選擇預約時段
+      <!-- 4. 實體檔案夾專題解說 -->
+      <section class="reveal-on-scroll relative pt-2">
+        <div class="flex items-center justify-between px-2 mb-2">
+          <h2 class="text-xs font-bold text-[var(--text-main)] flex items-center gap-1.5">
+            <i data-lucide="folder-open" class="w-4 h-4 text-[var(--accent-main)]"></i> 顧問重點專題檔案庫
           </h2>
-          <span id="currentLocationBadge" class="text-[11px] bg-sand-100 text-sand-700 font-medium px-2.5 py-1 rounded-full border border-sand-300">
-            📍 台北
-          </span>
+          <span class="text-[10px] text-[var(--text-muted)]">點擊標籤切換專題</span>
         </div>
 
-        <!-- 橫向滑動日期 -->
-        <div id="datesList" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+        <div id="folderTabsRow" class="flex items-end gap-1.5 overflow-x-auto no-scrollbar px-2 -mb-[1px] relative z-10"></div>
 
-        <!-- 時段清單 -->
-        <div>
-          <p class="text-xs font-semibold text-sand-600 mb-2">當日可用空檔時段：</p>
-          <div id="slotsGrid" class="grid grid-cols-2 gap-2"></div>
+        <div class="glass-card rounded-b-3xl rounded-tr-3xl p-5 shadow-sm relative z-0 border border-[var(--border-subtle)]">
+          <div id="folderContentArea" class="space-y-3"></div>
         </div>
-
-        <!-- 預約表單 -->
-        <form id="bookingForm" onsubmit="handleBookingSubmit(event)" class="space-y-3 pt-3 border-t border-sand-100">
-          <div>
-            <label class="text-xs text-sand-600 font-medium block mb-1">諮詢主題</label>
-            <select id="bookService" class="w-full bg-sand-50 border border-sand-200 rounded-xl px-3 py-2 text-xs text-sand-800 focus:outline-none focus:border-sand-500">
-              <option value="全方位保單健檢">全方位保單健檢 (條款優化與診斷)</option>
-              <option value="醫療與實支實付">醫療與重大傷病防護網配置</option>
-              <option value="退休規劃與資產配置">穩健退休與資產傳承規劃</option>
-              <option value="車險與產險諮詢">汽機車/住宅責任產險規劃</option>
-            </select>
-          </div>
-
-          <div class="grid grid-cols-2 gap-2">
-            <div>
-              <label class="text-xs text-sand-600 font-medium block mb-1">您的姓名 *</label>
-              <input type="text" id="custName" required placeholder="王小明" class="w-full bg-sand-50 border border-sand-200 rounded-xl px-3 py-2 text-xs text-sand-800 focus:outline-none" />
-            </div>
-            <div>
-              <label class="text-xs text-sand-600 font-medium block mb-1">聯絡電話 *</label>
-              <input type="tel" id="custPhone" required placeholder="0912-345-678" class="w-full bg-sand-50 border border-sand-200 rounded-xl px-3 py-2 text-xs text-sand-800 focus:outline-none" />
-            </div>
-          </div>
-
-          <div>
-            <label class="text-xs text-sand-600 font-medium block mb-1">電子信箱 (接收預約通知)</label>
-            <input type="email" id="custEmail" placeholder="your@email.com" class="w-full bg-sand-50 border border-sand-200 rounded-xl px-3 py-2 text-xs text-sand-800 focus:outline-none" />
-          </div>
-
-          <div>
-            <label class="text-xs text-sand-600 font-medium block mb-1">諮詢地點需求或備註</label>
-            <input type="text" id="custNote" placeholder="例如：約在台北車站星巴克 / 線上視訊" class="w-full bg-sand-50 border border-sand-200 rounded-xl px-3 py-2 text-xs text-sand-800 focus:outline-none" />
-          </div>
-
-          <button type="submit" id="btnSubmitBooking" class="w-full bg-sand-800 hover:bg-sand-900 text-white font-medium py-3 rounded-2xl text-xs transition shadow-lg flex items-center justify-center space-x-1.5 mt-2">
-            <i data-lucide="check-circle" class="w-4 h-4 text-sand-300"></i>
-            <span>確認預約一對一諮詢</span>
-          </button>
-        </form>
       </section>
+
+      <!-- 5. 說服模組 (痛點檢核 + 數據牆 + FAQ) -->
+      <div id="trustModuleSection" class="space-y-4 reveal-on-scroll">
+        <div class="glass-card rounded-[2rem] p-5 border border-[var(--border-subtle)] space-y-3">
+          <h3 id="displayPainTitle" class="text-xs font-bold text-[var(--text-main)] flex items-center gap-1.5">
+            <i data-lucide="clipboard-check" class="w-4 h-4 text-[var(--accent-main)]"></i> 保單常態檢核，您是否也有這些疑慮？
+          </h3>
+          <ul id="painPointsList" class="space-y-2 text-xs"></ul>
+        </div>
+
+        <div id="trustStatsRow" class="grid grid-cols-3 gap-2"></div>
+
+        <div class="glass-card rounded-[2rem] p-5 border border-[var(--border-subtle)] space-y-3">
+          <h3 id="displayFaqTitle" class="text-xs font-bold text-[var(--text-main)] flex items-center gap-1.5">
+            <i data-lucide="help-circle" class="w-4 h-4 text-[var(--accent-main)]"></i> 預約諮詢常見問題 (FAQ)
+          </h3>
+          <div id="faqAccordion" class="space-y-2"></div>
+        </div>
+      </div>
 
     </main>
 
-    <footer class="text-center py-4 text-[10px] text-sand-400 border-t border-sand-200/50">
-      © 2026 專業壽險規劃系統 · 個人化動態排班
+    <!-- 固定頁尾 -->
+    <footer class="py-5 text-center border-t border-[var(--border-subtle)] bg-[var(--bg-card)]">
+      <a href="https://heysibyl.com" target="_blank" rel="noopener noreferrer" class="text-[11px] text-[var(--text-muted)] hover:text-[var(--text-main)] transition tracking-wider">
+        Designed by Sibyl | 數位管家
+      </a>
     </footer>
   </div>
 
-  <!-- 方案圖文詳情彈窗 -->
-  <div id="cardDetailModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-sm w-full overflow-hidden shadow-2xl animate-fade-in border border-sand-200">
-      <div class="aspect-[4/3] w-full bg-sand-100 overflow-hidden relative">
-        <img id="detailModalImg" src="" class="w-full h-full object-cover" />
-        <button onclick="closeCardDetailModal()" class="absolute top-3 right-3 bg-black/40 text-white p-1.5 rounded-full">
-          <i data-lucide="x" class="w-4 h-4"></i>
+  <!-- 顧問管理抽屜面板 (全新分頁化設計) -->
+  <div id="adminDrawer" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex justify-end">
+    <div class="bg-white w-full max-w-md h-full overflow-y-auto p-5 shadow-2xl flex flex-col justify-between">
+      
+      <div class="space-y-4">
+        <div class="flex items-center justify-between border-b border-neutral-200 pb-3">
+          <div class="flex items-center gap-2">
+            <i data-lucide="sliders" class="w-5 h-5 text-[var(--accent-dark)]"></i>
+            <h3 class="font-bold text-sm text-[var(--text-main)]">顧問專屬管理面板</h3>
+          </div>
+          <button onclick="closeAdminDrawer()" class="text-neutral-400 hover:text-neutral-700">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <!-- 密碼登入區塊 -->
+        <div id="adminPinArea" class="space-y-3 py-6">
+          <p class="text-xs text-[var(--text-muted)]">請輸入顧問管理 PIN 碼解鎖編輯權限：</p>
+          <input type="password" id="drawerPinInput" placeholder="預設 PIN: 8888" class="w-full bg-[var(--bg-page)] border border-[var(--border-subtle)] rounded-xl px-3 py-2.5 text-xs text-neutral-800 focus:outline-none" />
+          <button onclick="unlockAdminDrawer()" class="w-full interactive-btn bg-[var(--accent-dark)] text-white text-xs py-2.5 rounded-xl font-medium">驗證並進入編輯</button>
+        </div>
+
+        <!-- 管理表單主體 (分頁化標籤) -->
+        <div id="adminFormArea" class="hidden space-y-4 text-xs">
+          
+          <!-- 頂部分頁導航列 -->
+          <div class="flex border-b border-[var(--border-subtle)] overflow-x-auto no-scrollbar gap-1 pt-1">
+            <button type="button" onclick="switchAdminTab('tabProfile')" id="btnTabProfile" class="px-2.5 py-1.5 font-bold border-b-2 border-[var(--accent-dark)] text-[var(--accent-dark)] whitespace-nowrap">基本資料</button>
+            <button type="button" onclick="switchAdminTab('tabSchedule')" id="btnTabSchedule" class="px-2.5 py-1.5 font-medium text-[var(--text-muted)] hover:text-[var(--text-main)] whitespace-nowrap">跨區排班</button>
+            <button type="button" onclick="switchAdminTab('tabFolders')" id="btnTabFolders" class="px-2.5 py-1.5 font-medium text-[var(--text-muted)] hover:text-[var(--text-main)] whitespace-nowrap">專題檔案庫</button>
+            <button type="button" onclick="switchAdminTab('tabTrust')" id="btnTabTrust" class="px-2.5 py-1.5 font-medium text-[var(--text-muted)] hover:text-[var(--text-main)] whitespace-nowrap">說服模組</button>
+            <button type="button" onclick="switchAdminTab('tabBanners')" id="btnTabBanners" class="px-2.5 py-1.5 font-medium text-[var(--text-muted)] hover:text-[var(--text-main)] whitespace-nowrap">方案圖庫</button>
+          </div>
+
+          <!-- 分頁 1：基本品牌與外連 -->
+          <div id="pageTabProfile" class="space-y-4">
+            <div class="p-3 bg-[var(--bg-page)] rounded-2xl border border-[var(--border-subtle)] space-y-2">
+              <label class="font-bold text-[var(--text-main)] flex items-center gap-1.5">
+                <i data-lucide="share-2" class="w-3.5 h-3.5 text-emerald-600"></i> 一鍵複製個人 LINE 宣傳文案
+              </label>
+              <button onclick="copyLineShareText()" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white py-2 rounded-xl flex items-center justify-center gap-1.5">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i> 複製文字並貼至對話框
+              </button>
+            </div>
+
+            <div class="space-y-2">
+              <label class="font-bold text-[var(--text-main)]">全站主題色系 (9 款莫蘭迪質感)</label>
+              <div class="grid grid-cols-3 gap-1.5" id="themePickerContainer"></div>
+            </div>
+
+            <div class="space-y-2 pt-2 border-t border-[var(--border-subtle)]">
+              <label class="font-bold text-[var(--text-main)]">基本品牌門面設定</label>
+              <input type="text" id="editName" placeholder="姓名" class="w-full bg-[var(--bg-page)] border border-[var(--border-subtle)] rounded-xl px-3 py-2" />
+              <input type="text" id="editTitle" placeholder="專業職稱" class="w-full bg-[var(--bg-page)] border border-[var(--border-subtle)] rounded-xl px-3 py-2" />
+              <input type="text" id="editCompany" placeholder="所屬經紀公司 / 保險公司" class="w-full bg-[var(--bg-page)] border border-[var(--border-subtle)] rounded-xl px-3 py-2" />
+              <input type="text" id="editTagline" placeholder="一句話理念標語" class="w-full bg-[var(--bg-page)] border border-[var(--border-subtle)] rounded-xl px-3 py-2" />
+              
+              <div class="pt-1">
+                <span class="text-[var(--text-muted)] block mb-1">更換頭像/形象照 (ImgBB 直傳)：</span>
+                <input type="file" id="avatarFileInput" accept="image/*" class="w-full text-xs text-neutral-500 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:bg-neutral-200 file:text-neutral-800" />
+              </div>
+            </div>
+          </div>
+
+          <!-- 分頁 2：跨區每日排班 -->
+          <div id="pageTabSchedule" class="space-y-3 hidden">
+            <div class="flex items-center justify-between">
+              <label class="font-bold text-[var(--text-main)]">跨區排班與時段細調</label>
+              <button onclick="adminAddNewTimeSlotPrompt()" class="text-emerald-700 hover:text-emerald-800 font-semibold flex items-center gap-1 text-[11px]">
+                <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i> 新增自訂時段
+              </button>
+            </div>
+            <div class="flex gap-2">
+              <input type="date" id="adminScheduleDate" onchange="loadAdminDateSchedule()" class="flex-1 bg-[var(--bg-page)] border border-[var(--border-subtle)] rounded-xl px-2.5 py-1.5" />
+              <input type="text" id="adminLocationInput" placeholder="當天城市 (例: 台北)" class="w-24 bg-[var(--bg-page)] border border-[var(--border-subtle)] rounded-xl px-2.5 py-1.5" />
+            </div>
+            <div class="flex gap-2">
+              <button onclick="adminToggleAll(true)" class="flex-1 py-1.5 rounded-lg border border-emerald-300 bg-emerald-50 text-emerald-800 text-[11px]">一日全開</button>
+              <button onclick="adminToggleAll(false)" class="flex-1 py-1.5 rounded-lg border border-rose-300 bg-rose-50 text-rose-800 text-[11px]">一日全關 (休假)</button>
+            </div>
+            <div id="adminSlotsGrid" class="grid grid-cols-2 gap-1.5 pt-1"></div>
+
+            <div class="pt-3 border-t border-[var(--border-subtle)] space-y-2">
+              <div class="flex items-center justify-between">
+                <label class="font-bold text-[var(--text-main)]">諮詢主題選項管理</label>
+                <button onclick="adminAddServiceItemPrompt()" class="text-emerald-700 hover:text-emerald-800 text-[11px] font-semibold flex items-center gap-1">
+                  <i data-lucide="plus" class="w-3.5 h-3.5"></i> 新增主題
+                </button>
+              </div>
+              <div id="adminServiceItemsList" class="space-y-1.5"></div>
+            </div>
+          </div>
+
+          <!-- 分頁 3：專題檔案庫 -->
+          <div id="pageTabFolders" class="space-y-3 hidden">
+            <div class="flex items-center justify-between">
+              <label class="font-bold text-[var(--text-main)]">實體檔案庫 4 大專題圖文編輯</label>
+            </div>
+            <p class="text-[10px] text-[var(--text-muted)]">修改分頁標籤、右上小標籤、簡介引言及條列項目：</p>
+            <div id="adminFolderSectionsContainer" class="space-y-3 pt-1"></div>
+          </div>
+
+          <!-- 分頁 4：說服模組 (痛點 + 數據 + FAQ) -->
+          <div id="pageTabTrust" class="space-y-4 hidden">
+            <div class="space-y-2">
+              <label class="font-bold text-[var(--text-main)]">痛點共鳴檢核表</label>
+              <input type="text" id="editPainTitle" placeholder="區塊標題" class="w-full bg-[var(--bg-page)] border border-[var(--border-subtle)] rounded-xl px-3 py-1.5 font-medium" />
+              <textarea id="editPainPointsText" placeholder="每行一項痛點..." class="w-full bg-[var(--bg-page)] border border-[var(--border-subtle)] rounded-xl p-2.5 h-16 text-xs focus:outline-none"></textarea>
+            </div>
+
+            <div class="space-y-2 pt-2 border-t border-[var(--border-subtle)]">
+              <label class="font-bold text-[var(--text-main)]">3 格數據牆數值與標籤</label>
+              <div class="grid grid-cols-3 gap-2">
+                <div>
+                  <input type="text" id="statVal1" class="w-full bg-[var(--bg-page)] border border-[var(--border-subtle)] rounded-lg px-2 py-1 text-center font-bold" />
+                  <input type="text" id="statLab1" class="w-full bg-[var(--bg-page)] border border-[var(--border-subtle)] rounded-lg px-2 py-1 text-center mt-1 text-[10px]" />
+                </div>
+                <div>
+                  <input type="text" id="statVal2" class="w-full bg-[var(--bg-page)] border border-[var(--border-subtle)] rounded-lg px-2 py-1 text-center font-bold" />
+                  <input type="text" id="statLab2" class="w-full bg-[var(--bg-page)] border border-[var(--border-subtle)] rounded-lg px-2 py-1 text-center mt-1 text-[10px]" />
+                </div>
+                <div>
+                  <input type="text" id="statVal3" class="w-full bg-[var(--bg-page)] border border-[var(--border-subtle)] rounded-lg px-2 py-1 text-center font-bold" />
+                  <input type="text" id="statLab3" class="w-full bg-[var(--bg-page)] border border-[var(--border-subtle)] rounded-lg px-2 py-1 text-center mt-1 text-[10px]" />
+                </div>
+              </div>
+            </div>
+
+            <div class="space-y-2 pt-2 border-t border-[var(--border-subtle)]">
+              <div class="flex items-center justify-between">
+                <label class="font-bold text-[var(--text-main)]">常見問題 FAQ</label>
+                <button onclick="adminAddFaqPrompt()" class="text-emerald-700 hover:text-emerald-800 text-[11px] font-semibold flex items-center gap-1">
+                  <i data-lucide="plus" class="w-3.5 h-3.5"></i> 新增問答
+                </button>
+              </div>
+              <input type="text" id="editFaqTitle" placeholder="FAQ 標題" class="w-full bg-[var(--bg-page)] border border-[var(--border-subtle)] rounded-xl px-3 py-1.5 font-medium" />
+              <div id="adminFaqList" class="space-y-2"></div>
+            </div>
+          </div>
+
+          <!-- 分頁 5：方案圖庫輪播 -->
+          <div id="pageTabBanners" class="space-y-3 hidden">
+            <div class="flex items-center justify-between">
+              <label class="font-bold text-[var(--text-main)]">方案輪播牆圖庫</label>
+              <select id="editCarouselAspect" class="bg-[var(--bg-page)] border border-[var(--border-subtle)] rounded-lg px-2 py-1 text-[11px]">
+                <option value="4/5">比例 4:5 (IG 貼文)</option>
+                <option value="9/12">比例 9:12 (直式海報)</option>
+                <option value="1/1">比例 1:1 (正方形)</option>
+              </select>
+            </div>
+            <div id="adminCardsList" class="space-y-2 max-h-48 overflow-y-auto pr-1"></div>
+            <div class="p-2.5 bg-[var(--bg-page)] rounded-xl border border-[var(--border-subtle)] space-y-1.5">
+              <input type="text" id="newCardTitle" placeholder="方案標題" class="w-full bg-white border border-[var(--border-subtle)] rounded-lg px-2.5 py-1.5 text-xs" />
+              <input type="text" id="newCardDesc" placeholder="方案簡介" class="w-full bg-white border border-[var(--border-subtle)] rounded-lg px-2.5 py-1.5 text-xs" />
+              <input type="file" id="newCardFileInput" accept="image/*" class="w-full text-xs text-neutral-500 file:mr-2 file:py-1 file:px-2 file:rounded-md file:border-0 file:bg-neutral-200" />
+              <button onclick="uploadNewCard()" id="btnUploadCard" class="w-full bg-neutral-700 hover:bg-neutral-800 text-white py-1.5 rounded-lg flex items-center justify-center gap-1">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i> 上傳圖片加入輪播
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- 固定底部儲存按鈕 -->
+      <div id="adminSaveFooter" class="hidden pt-3 border-t border-[var(--border-subtle)] bg-white sticky bottom-0">
+        <button onclick="saveAllAdminSettings()" class="w-full interactive-btn bg-[var(--accent-dark)] text-white py-3 rounded-2xl text-xs font-semibold shadow-md flex items-center justify-center gap-1.5">
+          <i data-lucide="save" class="w-4 h-4"></i>
+          <span>一鍵儲存並即時更新前台</span>
         </button>
       </div>
-      <div class="p-5 space-y-2">
-        <h3 id="detailModalTitle" class="font-bold text-sand-900 text-base"></h3>
-        <p id="detailModalDesc" class="text-xs text-sand-600 leading-relaxed"></p>
-        <button onclick="closeCardDetailModal(); scrollToBooking();" class="w-full mt-3 bg-sand-700 hover:bg-sand-800 text-white text-xs py-2.5 rounded-xl font-medium">
-          諮詢此方案
-        </button>
-      </div>
+
     </div>
   </div>
 
   <script>
-    const SUPABASE_URL = "https://kwbxskvnfejfguuwzqfr.supabase.co";
-    const SUPABASE_ANON_KEY = "sb_publishable_JnpaLZVnGkW9Jr967LeYuQ_d8bXwfnz";
-    const GAS_WEBAPP_URL = "YOUR_DEPLOYED_GAS_WEBAPP_URL";
+    const SUPABASE_URL = "https://tzqpfnrpnfzzubofoqlt.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_Gd2bvnjN9_wy-x2VkkQzaw_S_gfqJHG";
+    const IMGBB_API_KEY = "56cc9473cd6512942296b1fbeb5149de";
+    const GAS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbxaEONAjjFddp5xCAP1b1O7XnlMrWM4jy1cv_vgdq1rnP0LovLHzKGU55VGZ3X4omYOOA/exec";
 
-    // 從網址讀取 ?agent_id=...
     const urlParams = new URLSearchParams(window.location.search);
     const AGENT_ID = urlParams.get('agent_id') || '11111111-1111-1111-1111-111111111111';
 
     const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
+    const THEMES = [
+      { id: "beige", name: "米棕色 (預設)", color: "#B08E74" },
+      { id: "pink", name: "粉黛灰粉", color: "#C99E98" },
+      { id: "green", name: "森綠色", color: "#7E9F80" },
+      { id: "blue", name: "霧霾藍", color: "#7D9BB3" },
+      { id: "orange", name: "日落橘", color: "#D48C68" },
+      { id: "yellow", name: "燕麥黃", color: "#C4AD66" },
+      { id: "white-gray", name: "純白帶灰", color: "#8E959E" },
+      { id: "black-white", name: "黑白灰極簡", color: "#333333" },
+      { id: "morandi-gray", name: "莫蘭迪灰階", color: "#88898C" }
+    ];
+
     let agentData = null;
+    let agentSettings = null;
     let promoCards = [];
     let currentSlideIdx = 0;
     let selectedDate = "";
     let selectedSlot = "";
     let schedulesCache = {};
+    let activeFolderTabIdx = 0;
+    let bookingMode = "returning";
+    let currentConfiguredSlots = ['10:00', '14:00', '16:00', '19:30'];
 
-    const DEFAULT_TIME_SLOTS = [
-      { time: "10:00", status: "available" },
-      { time: "14:00", status: "available" },
-      { time: "16:00", status: "available" },
-      { time: "19:30", status: "available" }
+    const DEFAULT_FOLDERS = [
+      {
+        id: "tab_medical",
+        name: "2026 實支改制",
+        badge: "最新法規",
+        intro: "損害防阻條款全面落實，拆解正本收據規範與舊保單副本理賠差異，教您如何正確補強自費醫療缺口。",
+        points: [
+          "正本理賠原則上路：落實損失補償，避免重複溢額投保",
+          "既有實支實付舊保單權益不受溯及影響，但換約升級需謹慎評估",
+          "自費醫材、高額標靶藥物與昂貴達文西手術的定額防護網補強策略"
+        ]
+      },
+      {
+        id: "tab_tax",
+        name: "家庭傳承與節稅",
+        badge: "資產守護",
+        intro: "善用壽險指定受益人與身故保險金免計入遺產特性，達到家族財富平穩過渡與專款專用。",
+        points: [
+          "指定受益人機制：防範民法特留分糾紛，專款專案留給最牽掛的家人",
+          "實質課稅原則避坑守則：重病、躉繳、舉債投保之關鍵紅線解析",
+          "善用每年 244 萬免稅贈與額度結合年金險與儲蓄架構的利息倍增效益"
+        ]
+      },
+      {
+        id: "tab_claim",
+        name: "實用理賠 SOP",
+        badge: "就醫備忘",
+        intro: "就醫診療前、中、後必看清單，減少補件來回奔波，讓理賠款快速全額入帳。",
+        points: [
+          "診斷證明書開立眉角：務必請醫師載明門診手術名稱或住院治療之必要性",
+          "收據正副本認證與費用明細清單（特別包含自費醫材與處方藥物細項）",
+          "遇理賠核賠爭議免驚：專屬顧問全程協助調處與金融評議中心申訴管道"
+        ]
+      },
+      {
+        id: "tab_age",
+        name: "各年齡投保指引",
+        badge: "精準配置",
+        intro: "拒當保險冤大頭，依人生不同階段的家庭責任比重，配置最高槓桿的核心防護。",
+        points: [
+          "社會新鮮人：定期壽險＋意外雙實支＋實支實付醫療（低保費高保障）",
+          "三明治族群：高額房貸責任定期壽險＋重大傷病險＋癌症一次給付金",
+          "準退休銀髮族：終身醫療基底＋穩健現金流年金險＋長照失能照護專案"
+        ]
+      }
     ];
 
     window.addEventListener("DOMContentLoaded", async () => {
       lucide.createIcons();
-      await loadAgentProfile();
-      await loadAgentSchedules();
+      await loadAgentData();
+      await loadSchedules();
       renderDatesSlider();
+      renderTrustModule();
+      renderFolderTabs();
+      initScrollReveal();
     });
 
-    async function loadAgentProfile() {
+    async function loadAgentData() {
       const { data: agent } = await supabaseClient.from("agents").select("*").eq("id", AGENT_ID).single();
       const { data: settings } = await supabaseClient.from("agent_settings").select("*").eq("agent_id", AGENT_ID).single();
 
       if (agent) {
         agentData = agent;
-        document.getElementById("profileName").innerText = agent.name;
-        document.getElementById("profileTitle").innerText = agent.title;
-        document.getElementById("profileCompany").innerText = agent.company;
+        document.getElementById("profileName").innerText = agent.name || "陳若晴 Claire";
+        document.getElementById("profileTitle").innerText = agent.title || "國際認證理財規劃顧問 (RFC)";
+        document.getElementById("profileCompany").innerText = agent.company || "磐石保險經紀人";
         if (agent.avatar_url) document.getElementById("profileAvatar").src = agent.avatar_url;
-        if (agent.line_url) document.getElementById("btnLine").href = agent.line_url;
-        if (agent.phone) document.getElementById("btnPhone").href = `tel:${agent.phone}`;
       }
 
       if (settings) {
-        promoCards = settings.promo_cards || [];
+        agentSettings = settings;
+        if (settings.bio_tagline) document.getElementById("profileTagline").innerText = settings.bio_tagline;
+        if (settings.default_time_slots) currentConfiguredSlots = settings.default_time_slots;
+        applyTheme(settings.theme_name || "beige");
+        applyCarouselAspect(settings.carousel_aspect || "4/5");
+        
+        promoCards = settings.promo_cards && settings.promo_cards.length > 0 ? settings.promo_cards : [
+          {
+            id: 1,
+            title: "2026 實支實付改制升級指引",
+            desc: "全面拆解損害防阻條款，教您如何無痛銜接最新醫療自費缺口。",
+            img_url: "https://images.unsplash.com/photo-1450133064473-71024230f91b?w=800&auto=format&fit=crop&q=60"
+          },
+          {
+            id: 2,
+            title: "家庭資產傳承與稅務規劃專題",
+            desc: "合法合規活用壽險身故保險金槓桿，打造無損留愛與平穩傳承。",
+            img_url: "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=800&auto=format&fit=crop&q=60"
+          }
+        ];
+        renderLinks(settings.custom_links);
+        renderServiceOptions(settings.service_items);
         renderCarousel();
       }
     }
 
-    function renderCarousel() {
-      const container = document.getElementById("carouselContainer");
-      const dots = document.getElementById("carouselDots");
-      const counter = document.getElementById("carouselCounter");
-
-      if (promoCards.length === 0) {
-        container.innerHTML = `<div class="w-full h-full flex items-center justify-center text-xs text-sand-400">目前尚無方案資訊</div>`;
-        counter.innerText = "0 / 0";
-        return;
+    function renderServiceOptions(items) {
+      const select = document.getElementById("bookService");
+      if (!items || items.length === 0) {
+        items = [
+          { id: "s1", name: "全方位保單健檢 (條款優化與診斷)" },
+          { id: "s2", name: "醫療與重大傷病防護網配置" },
+          { id: "s3", name: "穩健退休與資產傳承規劃" },
+          { id: "s4", name: "汽機車 / 住宅責任產險規劃" }
+        ];
       }
+      select.innerHTML = items.map(i => `<option value="${i.name}">${i.name}</option>`).join("");
+    }
 
-      container.innerHTML = promoCards.map((card, idx) => `
-        <div onclick="openCardDetail(${idx})" class="carousel-item absolute inset-0 transition-opacity duration-500 cursor-pointer ${idx === currentSlideIdx ? 'opacity-100 z-10' : 'opacity-0 z-0'}">
-          <img src="${card.img_url}" class="w-full h-full object-cover" />
-          <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex flex-col justify-end p-4 text-white">
-            <span class="text-[10px] bg-sand-600/80 w-max px-2 py-0.5 rounded backdrop-blur">點擊查看詳情</span>
-            <h3 class="font-bold text-sm mt-1">${card.title}</h3>
-            <p class="text-[11px] text-sand-200 line-clamp-1">${card.desc}</p>
-          </div>
-        </div>
-      `).join("");
+    function applyTheme(themeId) {
+      document.body.setAttribute("data-theme", themeId);
+    }
 
-      dots.innerHTML = promoCards.map((_, idx) => `
-        <span class="w-1.5 h-1.5 rounded-full transition-all ${idx === currentSlideIdx ? 'bg-white w-4' : 'bg-white/50'}"></span>
-      `).join("");
+    function applyCarouselAspect(aspect) {
+      const wrapper = document.getElementById("carouselWrapper");
+      wrapper.className = `relative w-full rounded-3xl overflow-hidden border border-[var(--border-subtle)] bg-[var(--bg-page)] shadow-sm ${
+        aspect === '1/1' ? 'aspect-square' : aspect === '9/12' ? 'aspect-[9/12]' : 'aspect-[4/5]'
+      }`;
+    }
 
-      counter.innerText = `${currentSlideIdx + 1} / ${promoCards.length}`;
+    function renderLinks(links) {
+      const grid = document.getElementById("linksGrid");
+      if (!links || links.length === 0) return;
+
+      grid.innerHTML = links.map(link => {
+        let content = "";
+        const iconHtml = `<i data-lucide="${link.icon || 'link'}" class="w-3.5 h-3.5 text-[var(--accent-dark)]"></i>`;
+
+        if (link.type === "icon") {
+          content = iconHtml;
+        } else if (link.type === "text") {
+          content = `<span class="text-xs font-semibold">${link.label}</span>`;
+        } else {
+          content = `${iconHtml}<span class="text-xs font-semibold text-[var(--text-main)]">${link.label}</span>`;
+        }
+
+        const actionAttr = link.action === "downloadVCard" 
+          ? `onclick="downloadVCard()"` 
+          : `href="${link.url}" target="_blank"`;
+
+        return `
+          <a ${actionAttr} class="interactive-btn flex items-center gap-2 px-3.5 py-2.5 rounded-2xl bg-white/90 border border-white/80 shadow-xs hover:border-[var(--accent-main)] cursor-pointer">
+            ${content}
+          </a>
+        `;
+      }).join("");
       lucide.createIcons();
     }
 
-    function prevSlide() {
-      if (promoCards.length <= 1) return;
-      currentSlideIdx = (currentSlideIdx - 1 + promoCards.length) % promoCards.length;
-      renderCarousel();
-    }
-
-    function nextSlide() {
-      if (promoCards.length <= 1) return;
-      currentSlideIdx = (currentSlideIdx + 1) % promoCards.length;
-      renderCarousel();
-    }
-
-    function openCardDetail(idx) {
-      const card = promoCards[idx];
-      document.getElementById("detailModalImg").src = card.img_url;
-      document.getElementById("detailModalTitle").innerText = card.title;
-      document.getElementById("detailModalDesc").innerText = card.desc;
-      document.getElementById("cardDetailModal").classList.remove("hidden");
-    }
-
-    function closeCardDetailModal() {
-      document.getElementById("cardDetailModal").classList.add("hidden");
-    }
-
-    function scrollToBooking() {
-      document.getElementById("datesList").scrollIntoView({ behavior: 'smooth' });
-    }
-
-    async function loadAgentSchedules() {
-      const { data: schedules } = await supabaseClient.from("agent_schedules").select("*").eq("agent_id", AGENT_ID);
-      if (schedules) {
-        schedules.forEach(s => {
-          schedulesCache[s.schedule_date] = s;
-        });
-      }
+    // ==========================================
+    // 預約排班與分流
+    // ==========================================
+    async function loadSchedules() {
+      const { data } = await supabaseClient.from("agent_schedules").select("*").eq("agent_id", AGENT_ID);
+      if (data) data.forEach(s => schedulesCache[s.schedule_date] = s);
     }
 
     function renderDatesSlider() {
@@ -327,22 +799,25 @@
 
         html += `
           <button type="button" onclick="selectDate('${dateStr}')" 
-            class="flex-shrink-0 w-16 py-2.5 rounded-2xl flex flex-col items-center border transition ${
+            class="interactive-btn flex-shrink-0 w-16 py-3 rounded-2xl flex flex-col items-center transition-all duration-300 relative ${
               isSelected 
-                ? 'bg-sand-800 text-white border-sand-800 shadow-md' 
-                : 'bg-sand-50/80 text-sand-800 border-sand-200 hover:bg-sand-100'
+                ? 'bg-gradient-to-b from-[var(--accent-dark)] to-[var(--accent-main)] text-white shadow-lg shadow-[var(--accent-glow)] scale-105 border border-white/30 z-10' 
+                : 'bg-white/80 text-[var(--text-main)] border border-[var(--border-subtle)] hover:bg-white hover:-translate-y-1 shadow-2xs'
             }">
-            <span class="text-[10px] opacity-80">${dayName}</span>
-            <span class="text-sm font-bold my-0.5">${d.getMonth() + 1}/${d.getDate()}</span>
-            <span class="text-[9px] px-1.5 py-0.5 rounded-full ${isSelected ? 'bg-sand-700 text-sand-100' : 'bg-sand-200 text-sand-700'}">
+            <span class="text-[10px] ${isSelected ? 'text-white/80' : 'text-[var(--text-muted)]'}">${dayName}</span>
+            <span class="text-sm font-bold my-1 tracking-tight">${d.getMonth() + 1}/${d.getDate()}</span>
+            <span class="text-[9px] font-medium px-2 py-0.5 rounded-full transition-colors ${
+              isSelected 
+                ? 'bg-white/20 text-white backdrop-blur-xs' 
+                : 'bg-[var(--bg-page)] text-[var(--accent-dark)]'
+            }">
               ${schedule.is_day_off ? '休假' : schedule.location_tag}
             </span>
           </button>
         `;
       }
-
       list.innerHTML = html;
-      renderSlotsForSelectedDate();
+      renderSlots();
     }
 
     function selectDate(dateStr) {
@@ -351,65 +826,113 @@
       renderDatesSlider();
     }
 
-    function renderSlotsForSelectedDate() {
-      const schedule = schedulesCache[selectedDate] || { location_tag: "台北", is_day_off: false, time_slots: DEFAULT_TIME_SLOTS };
-      document.getElementById("currentLocationBadge").innerText = `📍 ${schedule.is_day_off ? '當日休息' : schedule.location_tag}`;
+    function renderSlots() {
+      const schedule = schedulesCache[selectedDate] || { 
+        location_tag: "台北", 
+        is_day_off: false, 
+        time_slots: currentConfiguredSlots.map(t => ({ time: t, status: "available" })) 
+      };
+
+      document.getElementById("currentLocationBadge").innerHTML = `
+        <i data-lucide="map-pin" class="w-3.5 h-3.5 text-rose-500"></i>
+        <span>${schedule.is_day_off ? '今日休假' : schedule.location_tag}</span>
+      `;
 
       const grid = document.getElementById("slotsGrid");
-
       if (schedule.is_day_off) {
-        grid.innerHTML = `<p class="col-span-2 text-xs text-sand-400 py-3 text-center">顧問當日未開放預約，請選擇其他日期。</p>`;
+        grid.innerHTML = `<div class="col-span-2 text-xs text-[var(--text-muted)] py-4 text-center bg-white/40 rounded-2xl border border-[var(--border-subtle)]">顧問當日未排班，請向右滑動選擇其他日期。</div>`;
+        lucide.createIcons();
         return;
       }
 
-      const slots = schedule.time_slots || DEFAULT_TIME_SLOTS;
-
+      const slots = schedule.time_slots || currentConfiguredSlots.map(t => ({ time: t, status: "available" }));
       grid.innerHTML = slots.map(slot => {
-        const isAvailable = slot.status === "available";
+        const isAvail = slot.status === "available";
         const isChosen = selectedSlot === slot.time;
         return `
-          <button type="button" 
-            ${!isAvailable ? 'disabled' : `onclick="selectSlot('${slot.time}')"`}
-            class="py-2 px-3 rounded-xl border text-xs font-medium flex items-center justify-between transition ${
-              !isAvailable 
-                ? 'bg-gray-100 border-gray-200 text-gray-400 cursor-not-allowed' 
+          <button type="button" ${!isAvail ? 'disabled' : `onclick="selectSlot('${slot.time}')"`}
+            class="interactive-btn py-2.5 px-3 rounded-2xl border text-xs font-semibold flex items-center justify-between transition-all ${
+              !isAvail 
+                ? 'bg-neutral-100/60 border-neutral-200/60 text-neutral-400 cursor-not-allowed opacity-60' 
                 : isChosen 
-                  ? 'bg-sand-600 text-white border-sand-600 shadow' 
-                  : 'bg-sand-50 border-sand-200 text-sand-800 hover:bg-sand-100'
+                  ? 'bg-[var(--accent-dark)] text-white border-[var(--accent-dark)] shadow-md shadow-[var(--accent-glow)] scale-[1.02]' 
+                  : 'bg-white/90 border-white/80 text-[var(--text-main)] hover:border-[var(--accent-main)] hover:bg-white shadow-2xs'
             }">
-            <span>${slot.time}</span>
-            <span class="text-[10px]">${!isAvailable ? '已額滿' : (isChosen ? '已選取' : '可預約')}</span>
+            <div class="flex items-center gap-1.5">
+              <i data-lucide="${isChosen ? 'check-circle-2' : 'clock'}" class="w-3.5 h-3.5 ${isChosen ? 'text-white' : 'text-[var(--accent-main)]'}"></i>
+              <span>${slot.time}</span>
+            </div>
+            <span class="text-[10px] font-normal px-1.5 py-0.5 rounded-full ${isChosen ? 'bg-white/20' : 'bg-black/5'}">
+              ${!isAvail ? '額滿' : (isChosen ? '已選' : '可預約')}
+            </span>
           </button>
         `;
       }).join("");
+      lucide.createIcons();
     }
 
-    function selectSlot(timeStr) {
-      selectedSlot = timeStr;
-      renderSlotsForSelectedDate();
+    function selectSlot(time) {
+      selectedSlot = time;
+      renderSlots();
     }
 
-    async function handleBookingSubmit(e) {
+    function setBookingMode(mode) {
+      bookingMode = mode;
+      const tabReturning = document.getElementById("tabModeReturning");
+      const tabNew = document.getElementById("tabModeNew");
+      const secReturning = document.getElementById("sectionReturning");
+      const secNew = document.getElementById("sectionNewForm");
+
+      if (mode === "returning") {
+        tabReturning.className = "flex-1 py-2 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 bg-white text-[var(--accent-dark)] shadow-sm";
+        tabNew.className = "flex-1 py-2 rounded-xl text-xs font-medium transition flex items-center justify-center gap-1.5 text-[var(--text-muted)]";
+        secReturning.classList.remove("hidden");
+        secNew.classList.add("hidden");
+      } else {
+        tabNew.className = "flex-1 py-2 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 bg-white text-[var(--accent-dark)] shadow-sm";
+        tabReturning.className = "flex-1 py-2 rounded-xl text-xs font-medium transition flex items-center justify-center gap-1.5 text-[var(--text-muted)]";
+        secNew.classList.remove("hidden");
+        secReturning.classList.add("hidden");
+      }
+    }
+
+    function handleDirectLineBooking() {
+      if (!selectedDate || !selectedSlot) {
+        Swal.fire({ icon: 'warning', title: '請先選擇時段', text: '請在上方日曆點選日期與時間！' });
+        return;
+      }
+      const service = document.getElementById("bookService").value;
+      const location = schedulesCache[selectedDate]?.location_tag || "台北";
+      
+      const msg = `嗨 ${agentData?.name || "顧問"}！我想預約一對一保單諮詢 😊\n\n📅 預約日期：${selectedDate} (${location})\n⏰ 預約時間：${selectedSlot}\n🎯 諮詢主題：${service}\n\n期待與您見面確認細節！`;
+      window.open(`https://line.me/R/msg/text/?${encodeURIComponent(msg)}`, '_blank');
+    }
+
+    async function handleNewCustomerBooking(e) {
       e.preventDefault();
       if (!selectedDate || !selectedSlot) {
-        Swal.fire({ icon: 'warning', title: '請選取預約時段', text: '請先在上方日曆點選日期與時間！', confirmButtonColor: '#755743' });
+        Swal.fire({ icon: 'warning', title: '請先點選時段', text: '請在上方日曆點選預約日期與時間！' });
         return;
       }
 
       const name = document.getElementById("custName").value.trim();
       const phone = document.getElementById("custPhone").value.trim();
       const email = document.getElementById("custEmail").value.trim();
-      const service = document.getElementById("bookService").value;
       const note = document.getElementById("custNote").value.trim();
+      const service = document.getElementById("bookService").value;
       const location = schedulesCache[selectedDate]?.location_tag || "台北";
 
-      const btn = document.getElementById("btnSubmitBooking");
+      if (!name || !phone) {
+        Swal.fire({ icon: 'warning', title: '請填寫稱呼與電話' });
+        return;
+      }
+
+      const btn = document.getElementById("btnSubmitNewBooking");
       btn.disabled = true;
-      btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> <span>預約處理中...</span>`;
-      lucide.createIcons();
+      btn.innerText = "預約傳送中...";
 
       try {
-        const { error } = await supabaseClient.from("appointments").insert({
+        await supabaseClient.from("appointments").insert({
           agent_id: AGENT_ID,
           customer_name: name,
           customer_phone: phone,
@@ -421,8 +944,6 @@
           customer_note: note
         });
 
-        if (error) throw error;
-
         if (GAS_WEBAPP_URL && !GAS_WEBAPP_URL.includes("YOUR_DEPLOYED")) {
           fetch(GAS_WEBAPP_URL, {
             method: "POST",
@@ -431,16 +952,9 @@
             body: JSON.stringify({
               action: "createBooking",
               data: {
-                customerName: name,
-                customerPhone: phone,
-                customerEmail: email,
-                bookingDate: selectedDate,
-                bookingTime: selectedSlot,
-                bookingLocation: location,
-                serviceItem: service,
-                note: note,
-                agentName: agentData?.name || "壽險顧問",
-                agentEmail: agentData?.email
+                customerName: name, customerPhone: phone, customerEmail: email,
+                bookingDate: selectedDate, bookingTime: selectedSlot, bookingLocation: location,
+                serviceItem: service, note: note, agentName: agentData?.name, agentEmail: agentData?.email
               }
             })
           });
@@ -448,48 +962,608 @@
 
         Swal.fire({
           icon: 'success',
-          title: '預約成功！',
-          html: `<div class="text-xs text-left space-y-1">
-            <p><strong>顧問：</strong>${agentData?.name || "壽險顧問"}</p>
-            <p><strong>日期：</strong>${selectedDate} ${selectedSlot}</p>
-            <p><strong>地區：</strong>${location}</p>
-            <p class="text-emerald-700 mt-2">已成功為您保留空檔，期待與您見面！</p>
+          title: '預約資料已送達！',
+          html: `<div class="text-xs text-left space-y-1.5 leading-relaxed">
+            <p><strong>顧問：</strong>${agentData?.name}</p>
+            <p><strong>時間：</strong>${selectedDate} ${selectedSlot} (${location})</p>
+            <p><strong>主題：</strong>${service}</p>
+            <p class="text-emerald-700 pt-1">建議點擊下方按鈕，同步開啟個人 LINE 與顧問打聲招呼！</p>
           </div>`,
-          confirmButtonColor: '#755743'
+          showCancelButton: true,
+          confirmButtonText: '打開 LINE 傳送備忘',
+          cancelButtonText: '完成'
+        }).then((result) => {
+          if (result.isConfirmed) {
+            const msg = `您好 ${agentData?.name}！我是 ${name}，已在線上登記預約：\n📅 ${selectedDate} ${selectedSlot} (${location})\n🎯 ${service}`;
+            window.open(`https://line.me/R/msg/text/?${encodeURIComponent(msg)}`, '_blank');
+          }
         });
 
-        document.getElementById("bookingForm").reset();
-        selectedSlot = "";
-        renderSlotsForSelectedDate();
+        document.getElementById("sectionNewForm").reset();
       } catch (err) {
-        Swal.fire({ icon: 'error', title: '預約失敗', text: err.message, confirmButtonColor: '#755743' });
+        Swal.fire({ icon: 'error', title: '送出失敗', text: err.message });
       } finally {
         btn.disabled = false;
-        btn.innerHTML = `<i data-lucide="check-circle" class="w-4 h-4 text-sand-300"></i><span>確認預約一對一諮詢</span>`;
+        btn.innerHTML = `<i data-lucide="check-circle-2" class="w-4 h-4"></i><span>送出預約並同步 LINE 通知</span>`;
         lucide.createIcons();
       }
     }
 
+    // ==========================================
+    // 實體檔案夾渲染
+    // ==========================================
+    function renderFolderTabs() {
+      const sections = (agentSettings?.folder_sections && agentSettings.folder_sections.length > 0) 
+        ? agentSettings.folder_sections 
+        : DEFAULT_FOLDERS;
+
+      const tabsRow = document.getElementById("folderTabsRow");
+      const contentArea = document.getElementById("folderContentArea");
+
+      tabsRow.innerHTML = sections.map((sec, idx) => `
+        <button type="button" onclick="switchFolderTab(${idx})" 
+          class="folder-tab px-3.5 py-2 text-xs font-medium whitespace-nowrap transition-all ${
+            idx === activeFolderTabIdx ? 'active' : 'inactive'
+          }">
+          ${sec.name}
+        </button>
+      `).join("");
+
+      const cur = sections[activeFolderTabIdx] || sections[0];
+      contentArea.innerHTML = `
+        <div class="flex items-center justify-between pb-1 border-b border-white/60">
+          <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[var(--accent-main)]/20 text-[var(--accent-dark)]">
+            ${cur.badge || '重點專題'}
+          </span>
+          <span class="text-[11px] text-[var(--text-muted)] font-mono">FILE 0${activeFolderTabIdx + 1}</span>
+        </div>
+        <p class="text-xs text-[var(--text-main)] leading-relaxed font-medium">${cur.intro}</p>
+        <ul class="space-y-2 pt-1 text-xs">
+          ${cur.points.map(pt => `
+            <li class="flex items-start gap-2 text-[var(--text-muted)]">
+              <i data-lucide="check" class="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5"></i>
+              <span>${pt}</span>
+            </li>
+          `).join("")}
+        </ul>
+      `;
+      lucide.createIcons();
+    }
+
+    function switchFolderTab(idx) {
+      activeFolderTabIdx = idx;
+      renderFolderTabs();
+    }
+
+    // ==========================================
+    // 說服模組
+    // ==========================================
+    function renderTrustModule() {
+      if (agentSettings?.pain_title) {
+        document.getElementById("displayPainTitle").innerHTML = `<i data-lucide="clipboard-check" class="w-4 h-4 text-[var(--accent-main)]"></i> ${agentSettings.pain_title}`;
+      }
+
+      const pains = agentSettings?.pain_points || [
+        "買了一堆保單，卻不清楚遇到風險時究竟賠多少？",
+        "醫療實支實付改制，舊保單是否產生嚴重缺口？",
+        "想做好家庭資產傳承與稅務規劃，不知從何著手？"
+      ];
+      document.getElementById("painPointsList").innerHTML = pains.map(p => `
+        <li class="flex items-start gap-2 text-[var(--text-muted)]">
+          <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"></i>
+          <span>${p}</span>
+        </li>
+      `).join("");
+
+      const stats = agentSettings?.trust_stats || [
+        { label: "累計保單健檢", value: "650+" },
+        { label: "協處爭取理賠", value: "1,200萬+" },
+        { label: "專業顧問認證", value: "RFC / MDRT" }
+      ];
+      document.getElementById("trustStatsRow").innerHTML = stats.map(s => `
+        <div class="glass-card p-3 rounded-2xl border border-[var(--border-subtle)] text-center shadow-xs">
+          <div class="text-sm font-bold text-[var(--accent-dark)]">${s.value}</div>
+          <div class="text-[10px] text-[var(--text-muted)] mt-0.5">${s.label}</div>
+        </div>
+      `).join("");
+
+      if (agentSettings?.faq_title) {
+        document.getElementById("displayFaqTitle").innerHTML = `<i data-lucide="help-circle" class="w-4 h-4 text-[var(--accent-main)]"></i> ${agentSettings.faq_title}`;
+      }
+
+      const faqs = agentSettings?.faqs || [
+        { q: "保單健檢諮詢需要收費嗎？會強迫推銷嗎？", a: "初次保單診斷完全免費，且絕不強迫推銷。我的原則是以條款與實際需求為核心，先客觀釐清您的現有缺口。" },
+        { q: "外縣市也可以進行諮詢嗎？", a: "可以！除配合行程在各縣市面對面諮詢（如台北、新竹等），亦隨時支援線上視訊健檢。" }
+      ];
+      document.getElementById("faqAccordion").innerHTML = faqs.map(f => `
+        <details class="group border border-[var(--border-subtle)] rounded-xl p-2.5 bg-white/60 text-xs">
+          <summary class="font-medium flex justify-between items-center cursor-pointer list-none text-[var(--text-main)]">
+            <span>${f.q}</span>
+            <i data-lucide="chevron-down" class="w-3.5 h-3.5 transition group-open:rotate-180"></i>
+          </summary>
+          <p class="mt-2 text-[11px] text-[var(--text-muted)] leading-relaxed border-t border-[var(--border-subtle)] pt-2">${f.a}</p>
+        </details>
+      `).join("");
+
+      lucide.createIcons();
+    }
+
+    // 輪播牆控制
+    function renderCarousel() {
+      const container = document.getElementById("carouselContainer");
+      const dots = document.getElementById("carouselDots");
+      const counter = document.getElementById("carouselCounter");
+
+      if (promoCards.length === 0) {
+        container.innerHTML = `<div class="w-full h-full flex items-center justify-center text-xs text-[var(--text-muted)]">目前尚無精選方案</div>`;
+        counter.innerText = "0 / 0";
+        return;
+      }
+
+      container.innerHTML = promoCards.map((card, idx) => `
+        <div class="absolute inset-0 transition-opacity duration-500 ${idx === currentSlideIdx ? 'opacity-100 z-10' : 'opacity-0 z-0'}">
+          <img src="${card.img_url}" class="w-full h-full object-cover" />
+          <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex flex-col justify-end p-4 text-white">
+            <h3 class="font-bold text-sm">${card.title}</h3>
+            <p class="text-xs text-neutral-200 line-clamp-1 mt-0.5">${card.desc}</p>
+          </div>
+        </div>
+      `).join("");
+
+      dots.innerHTML = promoCards.map((_, idx) => `
+        <button onclick="goToSlide(${idx})" class="h-1.5 rounded-full transition-all ${idx === currentSlideIdx ? 'bg-white w-4' : 'bg-white/50 w-1.5'}"></button>
+      `).join("");
+
+      counter.innerText = `${currentSlideIdx + 1} / ${promoCards.length}`;
+      lucide.createIcons();
+    }
+
+    function prevSlide() {
+      if (promoCards.length <= 1) return;
+      currentSlideIdx = (currentSlideIdx - 1 + promoCards.length) % promoCards.length;
+      renderCarousel();
+    }
+
+    function nextSlide() {
+      if (promoCards.length <= 1) return;
+      currentSlideIdx = (currentSlideIdx + 1) % promoCards.length;
+      renderCarousel();
+    }
+
+    function goToSlide(idx) {
+      currentSlideIdx = idx;
+      renderCarousel();
+    }
+
     function downloadVCard() {
       if (!agentData) return;
-      const vcard = `BEGIN:VCARD
-VERSION:3.0
-N:${agentData.name};;;;
-FN:${agentData.name}
-ORG:${agentData.company}
-TITLE:${agentData.title}
-TEL;TYPE=CELL:${agentData.phone}
-EMAIL;TYPE=WORK:${agentData.email || ''}
-URL:${window.location.href}
-END:VCARD`;
-
+      const vcard = `BEGIN:VCARD\nVERSION:3.0\nFN:${agentData.name}\nORG:${agentData.company}\nTITLE:${agentData.title}\nTEL;TYPE=CELL:${agentData.phone}\nEMAIL;TYPE=WORK:${agentData.email || ''}\nURL:${window.location.href}\nEND:VCARD`;
       const blob = new Blob([vcard], { type: "text/vcard;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
-      a.href = url;
+      a.href = URL.createObjectURL(blob);
       a.download = `${agentData.name}_名片.vcf`;
       a.click();
-      URL.revokeObjectURL(url);
+    }
+
+    function initScrollReveal() {
+      const elements = document.querySelectorAll('.reveal-on-scroll');
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-revealed');
+          }
+        });
+      }, { threshold: 0.1 });
+      elements.forEach(el => observer.observe(el));
+    }
+
+    // ==========================================
+    // 顧問管理後台 (全新分頁式邏輯)
+    // ==========================================
+    function handleAdminEntrance() {
+      document.getElementById("adminDrawer").classList.remove("hidden");
+    }
+
+    function closeAdminDrawer() {
+      document.getElementById("adminDrawer").classList.add("hidden");
+    }
+
+    function unlockAdminDrawer() {
+      const pin = document.getElementById("drawerPinInput").value;
+      if (pin === (agentData?.admin_pin || "8888")) {
+        document.getElementById("adminPinArea").classList.add("hidden");
+        document.getElementById("adminFormArea").classList.remove("hidden");
+        document.getElementById("adminSaveFooter").classList.remove("hidden");
+        initAdminDrawerForm();
+      } else {
+        Swal.fire({ icon: 'error', title: 'PIN 碼錯誤', text: '請輸入正確的顧問管理密碼！' });
+      }
+    }
+
+    function switchAdminTab(tabKey) {
+      const tabs = ['tabProfile', 'tabSchedule', 'tabFolders', 'tabTrust', 'tabBanners'];
+      tabs.forEach(t => {
+        const btn = document.getElementById(`btn${t.charAt(0).toUpperCase() + t.slice(1)}`);
+        const page = document.getElementById(`page${t.charAt(0).toUpperCase() + t.slice(1)}`);
+        if (t === tabKey) {
+          btn.className = "px-2.5 py-1.5 font-bold border-b-2 border-[var(--accent-dark)] text-[var(--accent-dark)] whitespace-nowrap";
+          page.classList.remove("hidden");
+        } else {
+          btn.className = "px-2.5 py-1.5 font-medium text-[var(--text-muted)] hover:text-[var(--text-main)] whitespace-nowrap";
+          page.classList.add("hidden");
+        }
+      });
+    }
+
+    let adminLocalServices = [];
+    let adminLocalFaqs = [];
+    let adminLocalFolders = [];
+
+    function initAdminDrawerForm() {
+      document.getElementById("editName").value = agentData?.name || "";
+      document.getElementById("editTitle").value = agentData?.title || "";
+      document.getElementById("editCompany").value = agentData?.company || "";
+      document.getElementById("editTagline").value = agentSettings?.bio_tagline || "";
+      document.getElementById("editCarouselAspect").value = agentSettings?.carousel_aspect || "4/5";
+
+      document.getElementById("editPainTitle").value = agentSettings?.pain_title || "保單常態檢核，您是否也有這些疑慮？";
+      document.getElementById("editPainPointsText").value = (agentSettings?.pain_points || []).join("\n");
+
+      const stats = agentSettings?.trust_stats || [
+        { label: "累計保單健檢", value: "650+" },
+        { label: "協處爭取理賠", value: "1,200萬+" },
+        { label: "專業顧問認證", value: "RFC / MDRT" }
+      ];
+      document.getElementById("statVal1").value = stats[0]?.value || "";
+      document.getElementById("statLab1").value = stats[0]?.label || "";
+      document.getElementById("statVal2").value = stats[1]?.value || "";
+      document.getElementById("statLab2").value = stats[1]?.label || "";
+      document.getElementById("statVal3").value = stats[2]?.value || "";
+      document.getElementById("statLab3").value = stats[2]?.label || "";
+
+      adminLocalServices = JSON.parse(JSON.stringify(agentSettings?.service_items || []));
+      renderAdminServiceList();
+
+      document.getElementById("editFaqTitle").value = agentSettings?.faq_title || "預約諮詢常見問題 (FAQ)";
+      adminLocalFaqs = JSON.parse(JSON.stringify(agentSettings?.faqs || []));
+      renderAdminFaqList();
+
+      adminLocalFolders = JSON.parse(JSON.stringify(agentSettings?.folder_sections || DEFAULT_FOLDERS));
+      renderAdminFolderEditor();
+
+      const themeContainer = document.getElementById("themePickerContainer");
+      themeContainer.innerHTML = THEMES.map(t => `
+        <button type="button" onclick="selectTheme('${t.id}')" class="flex items-center gap-1.5 p-1.5 rounded-lg border border-[var(--border-subtle)] text-[11px] bg-white hover:bg-neutral-50">
+          <span class="w-3 h-3 rounded-full" style="background-color: ${t.color}"></span>
+          <span class="truncate">${t.name}</span>
+        </button>
+      `).join("");
+
+      renderAdminCardsList();
+
+      const todayStr = new Date().toISOString().split("T")[0];
+      document.getElementById("adminScheduleDate").value = todayStr;
+      loadAdminDateSchedule();
+    }
+
+    function selectTheme(themeId) {
+      applyTheme(themeId);
+      agentSettings.theme_name = themeId;
+    }
+
+    function renderAdminFolderEditor() {
+      const container = document.getElementById("adminFolderSectionsContainer");
+      container.innerHTML = adminLocalFolders.map((f, idx) => `
+        <div class="p-3 rounded-xl bg-[var(--bg-page)] border border-[var(--border-subtle)] space-y-2">
+          <div class="flex gap-2">
+            <div class="flex-1">
+              <label class="text-[10px] text-[var(--text-muted)] font-medium">分頁標籤名稱</label>
+              <input type="text" id="folderName_${idx}" value="${f.name || ''}" class="w-full bg-white border border-[var(--border-subtle)] rounded-lg px-2 py-1 text-xs font-bold" />
+            </div>
+            <div class="w-24">
+              <label class="text-[10px] text-[var(--text-muted)] font-medium">右上小標籤</label>
+              <input type="text" id="folderBadge_${idx}" value="${f.badge || ''}" class="w-full bg-white border border-[var(--border-subtle)] rounded-lg px-2 py-1 text-xs text-center" />
+            </div>
+          </div>
+          <div>
+            <label class="text-[10px] text-[var(--text-muted)] font-medium">專題引言重點描述</label>
+            <textarea id="folderIntro_${idx}" class="w-full bg-white border border-[var(--border-subtle)] rounded-lg p-2 text-xs h-14 focus:outline-none">${f.intro || ''}</textarea>
+          </div>
+          <div>
+            <label class="text-[10px] text-[var(--text-muted)] font-medium">打勾條列項目 (一行一項)</label>
+            <textarea id="folderPoints_${idx}" class="w-full bg-white border border-[var(--border-subtle)] rounded-lg p-2 text-xs h-16 focus:outline-none">${(f.points || []).join('\n')}</textarea>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderAdminServiceList() {
+      const list = document.getElementById("adminServiceItemsList");
+      list.innerHTML = adminLocalServices.map((s, idx) => `
+        <div class="flex items-center justify-between p-2 rounded-xl bg-[var(--bg-page)] border border-[var(--border-subtle)]">
+          <span class="truncate">${s.name}</span>
+          <button onclick="adminDeleteService(${idx})" class="text-rose-600 p-1"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+        </div>
+      `).join("");
+      lucide.createIcons();
+    }
+
+    function adminAddServiceItemPrompt() {
+      Swal.fire({
+        title: '新增諮詢主題',
+        input: 'text',
+        inputPlaceholder: '例如：資產傳承與稅務規劃',
+        showCancelButton: true
+      }).then(r => {
+        if (r.value) {
+          adminLocalServices.push({ id: `s_${Date.now()}`, name: r.value.trim() });
+          renderAdminServiceList();
+        }
+      });
+    }
+
+    function adminDeleteService(idx) {
+      adminLocalServices.splice(idx, 1);
+      renderAdminServiceList();
+    }
+
+    function renderAdminFaqList() {
+      const list = document.getElementById("adminFaqList");
+      list.innerHTML = adminLocalFaqs.map((f, idx) => `
+        <div class="p-2.5 rounded-xl bg-[var(--bg-page)] border border-[var(--border-subtle)] space-y-1">
+          <div class="flex justify-between items-center font-bold">
+            <span class="truncate">Q: ${f.q}</span>
+            <button onclick="adminDeleteFaq(${idx})" class="text-rose-600"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+          </div>
+          <p class="text-[11px] text-[var(--text-muted)] line-clamp-2">A: ${f.a}</p>
+        </div>
+      `).join("");
+      lucide.createIcons();
+    }
+
+    function adminAddFaqPrompt() {
+      Swal.fire({
+        title: '新增常見問答',
+        html: `
+          <input id="swalFaqQ" class="swal2-input text-xs" placeholder="問題 (例: 諮詢要收費嗎？)">
+          <textarea id="swalFaqA" class="swal2-textarea text-xs" placeholder="解答內容..."></textarea>
+        `,
+        showCancelButton: true,
+        preConfirm: () => {
+          const q = document.getElementById("swalFaqQ").value.trim();
+          const a = document.getElementById("swalFaqA").value.trim();
+          if (!q || !a) { Swal.showValidationMessage('請填寫完整問答'); }
+          return { q, a };
+        }
+      }).then(r => {
+        if (r.value) {
+          adminLocalFaqs.push(r.value);
+          renderAdminFaqList();
+        }
+      });
+    }
+
+    function adminDeleteFaq(idx) {
+      adminLocalFaqs.splice(idx, 1);
+      renderAdminFaqList();
+    }
+
+    let currentAdminSlots = [];
+
+    function loadAdminDateSchedule() {
+      const d = document.getElementById("adminScheduleDate").value;
+      const sched = schedulesCache[d] || { 
+        location_tag: "台北", 
+        is_day_off: false, 
+        time_slots: currentConfiguredSlots.map(t => ({ time: t, status: "available" })) 
+      };
+
+      document.getElementById("adminLocationInput").value = sched.location_tag || "台北";
+      currentAdminSlots = JSON.parse(JSON.stringify(sched.time_slots || currentConfiguredSlots.map(t => ({ time: t, status: "available" }))));
+      renderAdminSlotsGrid();
+    }
+
+    function renderAdminSlotsGrid() {
+      const g = document.getElementById("adminSlotsGrid");
+      g.innerHTML = currentAdminSlots.map((s, idx) => `
+        <div class="flex items-center gap-1">
+          <button onclick="toggleSlotStatus(${idx})" class="flex-1 p-2 rounded-xl text-[11px] border flex justify-between items-center ${
+            s.status === 'available' ? 'bg-emerald-50 border-emerald-300 text-emerald-800' : 'bg-rose-50 border-rose-300 text-rose-800'
+          }">
+            <span>${s.time}</span>
+            <span>${s.status === 'available' ? '開放' : '關閉'}</span>
+          </button>
+          <button onclick="deleteAdminSlot(${idx})" class="p-1 text-neutral-400 hover:text-rose-600"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+        </div>
+      `).join("");
+      lucide.createIcons();
+    }
+
+    function toggleSlotStatus(idx) {
+      currentAdminSlots[idx].status = currentAdminSlots[idx].status === "available" ? "closed" : "available";
+      renderAdminSlotsGrid();
+    }
+
+    function adminToggleAll(isAvail) {
+      currentAdminSlots.forEach(s => s.status = isAvail ? "available" : "closed");
+      renderAdminSlotsGrid();
+    }
+
+    function adminAddNewTimeSlotPrompt() {
+      Swal.fire({
+        title: '新增自訂時段',
+        input: 'text',
+        inputPlaceholder: '例如 11:30 或 15:00',
+        showCancelButton: true
+      }).then(r => {
+        if (r.value) {
+          const newTime = r.value.trim();
+          currentAdminSlots.push({ time: newTime, status: 'available' });
+          if (!currentConfiguredSlots.includes(newTime)) currentConfiguredSlots.push(newTime);
+          renderAdminSlotsGrid();
+        }
+      });
+    }
+
+    function deleteAdminSlot(idx) {
+      currentAdminSlots.splice(idx, 1);
+      renderAdminSlotsGrid();
+    }
+
+    function renderAdminCardsList() {
+      const list = document.getElementById("adminCardsList");
+      list.innerHTML = promoCards.map((c, idx) => `
+        <div class="flex items-center justify-between p-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] text-xs">
+          <div class="flex items-center gap-2 truncate">
+            <img src="${c.img_url}" class="w-7 h-9 object-cover rounded" />
+            <span class="truncate font-medium">${c.title}</span>
+          </div>
+          <button onclick="deleteCard(${idx})" class="p-1 text-rose-600 hover:bg-white rounded"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+        </div>
+      `).join("");
+      lucide.createIcons();
+    }
+
+    function deleteCard(idx) {
+      promoCards.splice(idx, 1);
+      renderAdminCardsList();
+      renderCarousel();
+    }
+
+    async function uploadNewCard() {
+      const title = document.getElementById("newCardTitle").value.trim();
+      const desc = document.getElementById("newCardDesc").value.trim();
+      const file = document.getElementById("newCardFileInput").files[0];
+
+      if (!title || !file) {
+        Swal.fire({ icon: 'warning', title: '資料不完整', text: '請輸入標題並選取圖片！' });
+        return;
+      }
+      const btn = document.getElementById("btnUploadCard");
+      btn.disabled = true;
+      btn.innerText = "上傳中...";
+
+      const formData = new FormData();
+      formData.append("image", file);
+
+      try {
+        const res = await fetch(`https://api.imgbb.com/1/upload?key=${IMGBB_API_KEY}`, { method: "POST", body: formData });
+        const json = await res.json();
+        if (json.success) {
+          promoCards.push({ id: Date.now(), title, desc, img_url: json.data.url });
+          renderAdminCardsList();
+          renderCarousel();
+          document.getElementById("newCardTitle").value = "";
+          document.getElementById("newCardDesc").value = "";
+          document.getElementById("newCardFileInput").value = "";
+        }
+      } catch (e) {
+        Swal.fire({ icon: 'error', title: '上傳失敗', text: e.message });
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<i data-lucide="plus" class="w-3.5 h-3.5"></i> 上傳圖片加入輪播`;
+        lucide.createIcons();
+      }
+    }
+
+    async function saveAllAdminSettings() {
+      const name = document.getElementById("editName").value.trim();
+      const title = document.getElementById("editTitle").value.trim();
+      const company = document.getElementById("editCompany").value.trim();
+      const tagline = document.getElementById("editTagline").value.trim();
+      const aspect = document.getElementById("editCarouselAspect").value;
+
+      const painTitle = document.getElementById("editPainTitle").value.trim();
+      const painPoints = document.getElementById("editPainPointsText").value.split("\n").map(s => s.trim()).filter(Boolean);
+
+      const stats = [
+        { value: document.getElementById("statVal1").value.trim(), label: document.getElementById("statLab1").value.trim() },
+        { value: document.getElementById("statVal2").value.trim(), label: document.getElementById("statLab2").value.trim() },
+        { value: document.getElementById("statVal3").value.trim(), label: document.getElementById("statLab3").value.trim() }
+      ];
+
+      const faqTitle = document.getElementById("editFaqTitle").value.trim();
+
+      // 提取檔案夾更新內容
+      adminLocalFolders.forEach((f, idx) => {
+        const n = document.getElementById(`folderName_${idx}`)?.value.trim();
+        const b = document.getElementById(`folderBadge_${idx}`)?.value.trim();
+        const intro = document.getElementById(`folderIntro_${idx}`)?.value.trim();
+        const pts = document.getElementById(`folderPoints_${idx}`)?.value.split('\n').map(p => p.trim()).filter(Boolean);
+        if (n) f.name = n;
+        if (b) f.badge = b;
+        if (intro) f.intro = intro;
+        if (pts) f.points = pts;
+      });
+
+      const avatarFile = document.getElementById("avatarFileInput").files[0];
+      let newAvatarUrl = agentData?.avatar_url;
+
+      if (avatarFile) {
+        const formData = new FormData();
+        formData.append("image", avatarFile);
+        const res = await fetch(`https://api.imgbb.com/1/upload?key=${IMGBB_API_KEY}`, { method: "POST", body: formData });
+        const json = await res.json();
+        if (json.success) newAvatarUrl = json.data.url;
+      }
+
+      await supabaseClient.from("agents").update({
+        name, title, company, avatar_url: newAvatarUrl
+      }).eq("id", AGENT_ID);
+
+      await supabaseClient.from("agent_settings").update({
+        bio_tagline: tagline,
+        carousel_aspect: aspect,
+        promo_cards: promoCards,
+        theme_name: document.body.getAttribute("data-theme") || "beige",
+        pain_title: painTitle,
+        pain_points: painPoints,
+        trust_stats: stats,
+        faq_title: faqTitle,
+        faqs: adminLocalFaqs,
+        service_items: adminLocalServices,
+        folder_sections: adminLocalFolders,
+        default_time_slots: currentConfiguredSlots
+      }).eq("agent_id", AGENT_ID);
+
+      const dateStr = document.getElementById("adminScheduleDate").value;
+      const loc = document.getElementById("adminLocationInput").value || "台北";
+      const isDayOff = currentAdminSlots.every(s => s.status === "closed");
+
+      const schedPayload = {
+        agent_id: AGENT_ID,
+        schedule_date: dateStr,
+        location_tag: loc,
+        is_day_off: isDayOff,
+        time_slots: currentAdminSlots
+      };
+      await supabaseClient.from("agent_schedules").upsert(schedPayload, { onConflict: 'agent_id, schedule_date' });
+      schedulesCache[dateStr] = schedPayload;
+
+      // 即時同步前台
+      document.getElementById("profileName").innerText = name;
+      document.getElementById("profileTitle").innerText = title;
+      document.getElementById("profileCompany").innerText = company;
+      document.getElementById("profileTagline").innerText = tagline;
+      if (newAvatarUrl) document.getElementById("profileAvatar").src = newAvatarUrl;
+      applyCarouselAspect(aspect);
+      renderDatesSlider();
+      renderTrustModule();
+      renderServiceOptions(adminLocalServices);
+      renderFolderTabs();
+
+      Swal.fire({ icon: 'success', title: '儲存成功！', text: '前台各模組已即時同步更新', timer: 1500, showConfirmButton: false });
+      closeAdminDrawer();
+    }
+
+    function copyLineShareText() {
+      const loc = document.getElementById("adminLocationInput").value || "台北";
+      const shareUrl = window.location.href;
+      const text = `您好！我是 ${agentData?.name || "壽險顧問"} 😊\n\n我目前在【${loc}】提供一對一諮詢服務。\n最新方案與我的空檔時段已更新在電子名片中，歡迎直接點擊查看並預約：\n👉 ${shareUrl}`;
+
+      navigator.clipboard.writeText(text).then(() => {
+        Swal.fire({ icon: 'success', title: '宣傳文案已複製！', text: '可直接貼到 LINE 聊天室發送給客戶' });
+      });
     }
   </script>
 </body>
